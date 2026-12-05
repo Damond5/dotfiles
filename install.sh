@@ -401,6 +401,7 @@ if [[ $gaming == true ]] then
     heroic-games-launcher-bin
     ethtool
     ## Android SDK (for building and running on real device)
+    android-cli
     jdk17-openjdk
     android-sdk-cmdline-tools-latest
     android-sdk-platform-tools
@@ -445,19 +446,9 @@ EOF
   # Set environment variables for session (persistence handled in .profile)
   export ANDROID_HOME=/opt/android-sdk
   export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/latest/bin
-  # Accept licenses (auto-accept).
-  # `yes` dies of SIGPIPE once licenses are accepted, so only sdkmanager's
-  # status matters (pipefail is off for this pipeline).
-  set +o pipefail
-  yes | sdkmanager --licenses
-  licenses_rc=${PIPESTATUS[1]}
-  set -o pipefail
-  if [[ $licenses_rc -ne 0 ]]; then
-    echo "Failed to accept Android SDK licenses" >&2
-    exit 1
-  fi
-  # Install default platform
-  if ! sdkmanager "platforms;android-34"; then
+  # Licenses auto-accepted by `android` CLI (sdkmanager deprecated).
+  # Install default platform (already present = no-op).
+  if ! android sdk install platforms/android-34; then
     echo "Failed to install Android platform 34" >&2
     exit 1
   fi
