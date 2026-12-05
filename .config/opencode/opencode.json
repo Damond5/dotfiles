@@ -84,6 +84,17 @@
           "BLENDER_MCP_HOST": "127.0.0.1",
           "BLENDER_MCP_PORT": "9877"
         }
+      },
+      "forma": {
+        "type": "local",
+        "command": [
+          "bunx",
+          "-y",
+          "-p",
+          "forma-3d",
+          "forma-3d-mcp"
+        ],
+        "enabled": true
       }
     }
   }
