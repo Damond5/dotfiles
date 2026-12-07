@@ -194,7 +194,7 @@ DESKTOP_PKGS=(
   mpv
   scrot
   loupe
-  f3d # fast glb/stl/obj viewer (forma previews)
+  f3d # fast glb/stl/obj viewer (sculta previews)
   gnome-calculator
   gnome-screenshot
   gpu-screen-recorder-ui
@@ -335,7 +335,8 @@ agent-browser install
 # (upstream limitation); the skills still install to ~/.agents/skills.
 bunx skills add vercel-labs/agent-browser -y -g
 bunx skills add https://github.com/jimliu/baoyu-skills --skill baoyu-image-gen -g -y
-bunx skills add wrong-nebula/forma -g -y
+bunx skills remove forma -g -y &>/dev/null || true # pre-rename (forma -> sculta) leftover
+bunx skills add wrong-nebula/sculta -g -y
 # re-apply local OpenAI patches: --background + --openaiQuality (wiped by `skills update`)
 patch -N -s -d ~/.agents/skills/baoyu-image-gen -p1 < ~/.config/baoyu-image-gen/openai-background-quality.patch || echo "baoyu-image-gen OpenAI patch did not apply cleanly"
 
@@ -528,8 +529,8 @@ if [[ $work == true ]] then
   if [[ -n ${DISPLAY:-} ]]; then
     xhost +si:localuser:"$USER"
   fi
-  # Claude Code MCP: forma via bunx (zero-maint; skips cleanly where claude is absent)
-  have claude && { claude mcp get forma &>/dev/null || claude mcp add --scope user forma -- bunx -y -p forma-3d forma-3d-mcp; } || true
+  # Claude Code MCP: sculta (formerly forma) via bunx (zero-maint; skips cleanly where claude is absent)
+  have claude && { claude mcp remove --scope user forma &>/dev/null; claude mcp get sculta &>/dev/null || claude mcp add --scope user sculta -- bunx -y -p sculta-3d sculta-3d-mcp; } || true
 
   ## nordbo vpn (tailscale via self-hosted headscale)
   sudo systemctl enable --now tailscaled

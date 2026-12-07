@@ -85,14 +85,14 @@
           "BLENDER_MCP_PORT": "9877"
         }
       },
-      "forma": {
+      "sculta": {
         "type": "local",
         "command": [
           "bunx",
           "-y",
           "-p",
-          "forma-3d",
-          "forma-3d-mcp"
+          "sculta-3d",
+          "sculta-3d-mcp"
         ],
         "enabled": true
       }
