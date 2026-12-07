@@ -20,8 +20,8 @@
         "baseURL": "http://127.0.0.1:8081/v1"
       },
       "models": {
-        "qwen3.6-35b": {
-          "name": "Qwen3.6-35B-A3B UD-Q4_K_XL",
+        "qwen-35b": {
+          "name": "Qwen4-35B-A3B UD-IQ4_XS",
           "limit": {
             "context": 131072,
             "output": 16384
@@ -84,6 +84,17 @@
           "BLENDER_MCP_HOST": "127.0.0.1",
           "BLENDER_MCP_PORT": "9877"
         }
+      },
+      "forma": {
+        "type": "local",
+        "command": [
+          "bunx",
+          "-y",
+          "-p",
+          "forma-3d",
+          "forma-3d-mcp"
+        ],
+        "enabled": true
       }
     }
   }

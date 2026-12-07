@@ -10,7 +10,7 @@ interface LocalEntry {
 }
 
 const ENTRIES: LocalEntry[] = [
-  { providerID: "llamacpp", base: "http://127.0.0.1:8081", port: "8081", service: "serve-qwen36.service" },
+  { providerID: "llamacpp", base: "http://127.0.0.1:8081", port: "8081", service: "serve-qwen.service" },
   { providerID: "inkling", base: "http://127.0.0.1:8082", port: "8082", service: "serve-inkling.service" },
 ]
 

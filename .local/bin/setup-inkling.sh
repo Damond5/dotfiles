@@ -18,6 +18,11 @@ PREBUILT_BIN="$PREBUILT_DIR/llama-server"
 MODEL_FILE="$HOME/models/inkling2mini/Inkling-2-Mini-UD-IQ4_XS.gguf"
 MMPROJ_FILE="$HOME/models/inkling2mini/mmproj-F16.gguf"
 paru -S --needed --noconfirm python-huggingface-hub
+# Fail fast if XET auth missing (see setup-qwen.sh).
+if ! hf auth whoami &>/dev/null; then
+  echo "HuggingFace login required. Run: hf auth login" >&2
+  hf auth login
+fi
 mkdir -p "$PREBUILT_DIR" ~/models/inkling2mini
 if [[ $FORCE == true || ! -x $PREBUILT_BIN ]]; then
   curl -fLo "$PREBUILT_DIR/vulkan.tgz" --create-dirs \
@@ -51,7 +56,7 @@ cat > ~/.config/systemd/user/serve-inkling.service <<'EOF'
 [Unit]
 Description=Inkling 2 Mini llama-server (Unsloth Vulkan)
 After=network.target
-Conflicts=serve-qwen36.service
+Conflicts=serve-qwen.service
 [Service]
 ExecStart=%h/.local/bin/serve-inkling.sh
 Restart=on-failure
@@ -61,7 +66,7 @@ EOF
 sudo loginctl enable-linger "$USER" 2>/dev/null || true # silent no-op on non-interactive re-runs (install.sh has sudo keepalive)
 systemctl --user daemon-reload
 # Not enabled: the local-llm opencode plugin starts it on first prompt.
-# Mutual exclusion with serve-qwen36.service via Conflicts= above.
+# Mutual exclusion with serve-qwen.service via Conflicts= above.
 python3 - <<'EOF'
 import datetime, json, os, shutil
 p = os.path.expanduser('~/.config/opencode/opencode.json')

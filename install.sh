@@ -194,6 +194,7 @@ DESKTOP_PKGS=(
   mpv
   scrot
   loupe
+  f3d # fast glb/stl/obj viewer (forma previews)
   gnome-calculator
   gnome-screenshot
   gpu-screen-recorder-ui
@@ -334,13 +335,14 @@ agent-browser install
 # (upstream limitation); the skills still install to ~/.agents/skills.
 bunx skills add vercel-labs/agent-browser -y -g
 bunx skills add https://github.com/jimliu/baoyu-skills --skill baoyu-image-gen -g -y
+bunx skills add wrong-nebula/forma -g -y
 # re-apply local OpenAI patches: --background + --openaiQuality (wiped by `skills update`)
 patch -N -s -d ~/.agents/skills/baoyu-image-gen -p1 < ~/.config/baoyu-image-gen/openai-background-quality.patch || echo "baoyu-image-gen OpenAI patch did not apply cleanly"
 
 # LOCAL LLMs (llama.cpp Vulkan servers, OpenCode providers "llamacpp" + "inkling")
-# Qwen3.6-35B-A3B via upstream mainline; Inkling 2 Mini via pinned Unsloth
+# Qwen4-35B-A3B via upstream mainline; Inkling 2 Mini via pinned Unsloth
 # prebuilt (root UD-* GGUFs need Unsloth's looped layout, see setup-inkling.sh).
-~/.local/bin/setup-qwen36.sh
+~/.local/bin/setup-qwen.sh
 ~/.local/bin/setup-inkling.sh
 
 
@@ -401,6 +403,7 @@ if [[ $gaming == true ]] then
     heroic-games-launcher-bin
     ethtool
     ## Android SDK (for building and running on real device)
+    android-cli
     jdk17-openjdk
     android-sdk-cmdline-tools-latest
     android-sdk-platform-tools
@@ -445,19 +448,9 @@ EOF
   # Set environment variables for session (persistence handled in .profile)
   export ANDROID_HOME=/opt/android-sdk
   export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/latest/bin
-  # Accept licenses (auto-accept).
-  # `yes` dies of SIGPIPE once licenses are accepted, so only sdkmanager's
-  # status matters (pipefail is off for this pipeline).
-  set +o pipefail
-  yes | sdkmanager --licenses
-  licenses_rc=${PIPESTATUS[1]}
-  set -o pipefail
-  if [[ $licenses_rc -ne 0 ]]; then
-    echo "Failed to accept Android SDK licenses" >&2
-    exit 1
-  fi
-  # Install default platform
-  if ! sdkmanager "platforms;android-34"; then
+  # Licenses auto-accepted by `android` CLI (sdkmanager deprecated).
+  # Install default platform (already present = no-op).
+  if ! android sdk install platforms/android-34; then
     echo "Failed to install Android platform 34" >&2
     exit 1
   fi
@@ -535,6 +528,8 @@ if [[ $work == true ]] then
   if [[ -n ${DISPLAY:-} ]]; then
     xhost +si:localuser:"$USER"
   fi
+  # Claude Code MCP: forma via bunx (zero-maint; skips cleanly where claude is absent)
+  have claude && { claude mcp get forma &>/dev/null || claude mcp add --scope user forma -- bunx -y -p forma-3d forma-3d-mcp; } || true
 
   ## nordbo vpn (tailscale via self-hosted headscale)
   sudo systemctl enable --now tailscaled

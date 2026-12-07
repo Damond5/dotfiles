@@ -28,6 +28,7 @@
 !.local
 .local/*
 !.local/bin
+.local/bin/serve-qwen.sh
 .local/bin/serve-qwen36.sh
 !.local/share
 .local/share/*

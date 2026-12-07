@@ -33,6 +33,7 @@
 
 ## Home Directory Dotfiles Repository
 - The user's home directory `~` is itself a git repo whose `~/.gitignore` ignores everything and whitelists paths one by one; under `~/.claude/skills/` each skill needs its own `!.claude/skills/<name>/` line (plus a `__pycache__` ignore), so a newly created skill stays invisible to git until that line is added.
+- Machine-local agent state stays untracked in that repo (precedents: `.config/opencode/service.json`, `~/.claude.json`, which rewrites itself constantly); cross-machine wiring for such tools goes in `~/install.sh` instead, so a fresh clone reproduces it without committing churn.
 
 ## Google Drive And Slides Access: Connectors Versus rclone
 - The Google Drive MCP connector uploads only inline file content (`textContent`/`base64Content` in the call) and fails to download files above about 4 MB, so real photos, videos, STL models or .rdk stations go through rclone instead.
@@ -131,3 +132,10 @@
 
 - On the gamer Arch workstation (i3/X11, Danish layout) every key remap lives in keyd, not XKB or xmodmap: the tracked sources `~/.config/keyd/keyd.conf` (caps→esc; Win tap sends Super so the i3 `$sub` bindings keep working, Win hold turns `hjkl` into arrows) and `~/.config/libinput/local-overrides.quirks` are installed under `/etc` by `~/install.sh`, which also keeps XKB at plain `dk` — so a lost remap means checking `systemctl status keyd`, never re-running `setxkbmap`/`xmodmap` (the old `~/.Xmodmap` is deleted).
 - `localectl set-x11-keymap` on that box always exits 1 with "Specified keymap cannot be compiled" because there is no active VT to apply the console keymap to; it still writes `/etc/X11/xorg.conf.d/00-keyboard.conf` and `/etc/vconsole.conf` correctly (the same keymap compiles clean under `xkbcli compile-keymap`), so the error is noise and `~/install.sh` already guards that line with `|| true`.
+
+## Forma 3D Stack
+- Forma 3D runs zero-maintenance via `bunx`, with no global install and no `npm`: CLI as `bunx -y forma-3d`, MCP server as `bunx -y -p forma-3d forma-3d-mcp`. The skill is provisioned by `bunx skills add wrong-nebula/forma -g -y` in `~/install.sh`, the OpenCode entry lives in tracked `~/.config/opencode/opencode.json`, and the Claude Code entry lives in untracked `~/.claude.json` user scope (so other machines get it from `install.sh`, not dotfiles).
+- Quick `.glb`/`.stl` inspection is `f3d` (in `DESKTOP_PKGS` in `~/install.sh`); full inspection happens in the system Blender.
+
+## Work Machines
+- Claude Code is only used on work-config machines (`claude-code` is a `WORK_PKGS` entry installed when `~/install.sh` runs with work=true), so per-tool Claude MCP wiring goes in the work block of `~/install.sh`, guarded to no-op elsewhere.
