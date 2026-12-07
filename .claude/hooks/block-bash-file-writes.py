@@ -93,8 +93,9 @@ def main():
                 "permissionDecision": "deny",
                 "permissionDecisionReason": (
                     f"Blocked: this Bash command writes files ({reason}). Per the user's CLAUDE.md, "
-                    "use the Read, Edit and Write tools to modify files. Bash is only for search, "
-                    "inspection and data pipelines (writing to /tmp/ or /dev/ is allowed)."
+                    "use the file tools (Read/Edit/Write, or edit()/write() in code mode) to modify files. "
+                    "Bash is fine for everything else; only redirects/tee to files outside /tmp/ or /dev/, "
+                    "in-place edits (sed -i/perl -i), and scripts that open files for writing are blocked."
                 ),
             }
         }))
