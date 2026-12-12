@@ -136,6 +136,9 @@
 ## Sculta 3D Stack
 - Sculta 3D (renamed from Forma on 2026-12-07; repo `wrong-nebula/sculta`, npm `sculta-3d`) runs zero-maintenance via `bunx`, with no global install and no `npm`: CLI as `bunx -y sculta-3d`, MCP server (named `sculta`) as `bunx -y -p sculta-3d sculta-3d-mcp`. The skill is provisioned by `bunx skills add wrong-nebula/sculta -g -y` in `~/install.sh` (which also removes the old `forma` skill and Claude MCP entry), the OpenCode entry lives in tracked `~/.config/opencode/opencode.json`, and the Claude Code entry lives in untracked `~/.claude.json` user scope (so other machines get it from `install.sh`, not dotfiles).
 - Quick `.glb`/`.stl` inspection is `f3d` (in `DESKTOP_PKGS` in `~/install.sh`); full inspection happens in the system Blender.
+- For game dev the user needs animation/rigging, so Blender stays in the stack alongside Sculta: Sculta covers parametric CAD/mechanical parts and watertight exports, while Blender covers animation, rigging/skinning, and engine export (FBX/glTF) — Sculta does not replace Blender for that work.
+- Agent-driven Blender work on `gamer` uses the `blender_official` MCP entry in `~/.config/opencode/opencode.json` (the `~/blender_mcp` checkout, port 9877, headless `bpy` via `execute_blender_code_for_cli`), with the `blender` (`mcp-for-blender` via `uvx`) entry also still configured there.
+- The `blender` package on `gamer` is in `GAMING_PKGS` in `~/install.sh` (the gaming/gamer config, for game-dev animation/rigging), so a fresh install with `g` reproduces it.
 
 ## Work Machines
 - Claude Code is only used on work-config machines (`claude-code` is a `WORK_PKGS` entry installed when `~/install.sh` runs with work=true), so per-tool Claude MCP wiring goes in the work block of `~/install.sh`, guarded to no-op elsewhere.
