@@ -96,6 +96,7 @@ BASE_PKGS=(
   reflector
   calc
   keyd
+  pacman-contrib # paccache: prevents 96G /var/cache/pacman/pkg wedge
 )
 paru -S --needed --noconfirm "${BASE_PKGS[@]}"
 sudo sd GRUB_DEFAULT=0 GRUB_DEFAULT=saved /etc/default/grub
@@ -118,6 +119,8 @@ sudo systemctl enable --now keyd
 # restart (not reload): applies config changes on reruns too, no socket race
 sudo systemctl restart keyd
 # Single owner of XKB: plain dk (keyd already provides esc-on-caps).
+# NOTE: `localectl set-x11-keymap` always exits 1 here ("cannot be compiled",
+# no active VT) but still writes 00-keyboard.conf + vconsole.conf correctly.
 sudo localectl set-x11-keymap dk pc105 terminate:ctrl_alt_bksp || true
 if [[ ${SHELL:-} != *fish* ]]; then
   chsh -s "$(command -v fish)" "$USER"
@@ -140,14 +143,24 @@ else
 fi
 # Enforce retention + auto-cleanup on both new and existing installs
 # (prevents metadata ENOSPC from 100+ accumulated snapshots).
-sudo snapper -c root set-config NUMBER_LIMIT=20 NUMBER_LIMIT_IMPORTANT=10 TIMELINE_LIMIT_HOURLY=5 TIMELINE_LIMIT_DAILY=7 TIMELINE_LIMIT_WEEKLY=0 TIMELINE_LIMIT_MONTHLY=0 TIMELINE_LIMIT_YEARLY=0
+sudo snapper -c root set-config NUMBER_LIMIT=20 NUMBER_LIMIT_IMPORTANT=10 TIMELINE_LIMIT_HOURLY=5 TIMELINE_LIMIT_DAILY=7 TIMELINE_LIMIT_WEEKLY=0 TIMELINE_LIMIT_MONTHLY=0 TIMELINE_LIMIT_YEARLY=0 SPACE_LIMIT=0.2 FREE_LIMIT=0.2
 sudo systemctl enable --now snapper-timeline.timer snapper-cleanup.timer
 # Space-aware snapshot cleanup: needs a quota group or SPACE_LIMIT/FREE_LIMIT are ignored.
 sudo snapper -c root setup-quota 2>/dev/null || true
 # Auto-balance/scrub so chunk allocation can't wedge at 1MiB unallocated again.
 sudo systemctl enable --now btrfs-balance.timer btrfs-scrub.timer
+# Pacman cache hygiene: 96G in /var/cache/pacman/pkg wedged / on 2026-12-07.
+sudo systemctl enable --now paccache.timer
+sudo paccache -rk2 || true
+sudo journalctl --vacuum-size=500M || true
+sudo mkdir -p /etc/journald.conf.d
+echo -e "[Journal]\nSystemMaxUse=500M" | sudo tee /etc/journald.conf.d/limit.conf >/dev/null
 # Return empty chunks to the unallocated pool (this is what actually fixes
 # "No space left" after deleting files; deletes alone don't free chunks).
+# NOTE: balance itself needs unallocated chunks to work, so start at 0 and go
+# up; ENOSPC here is expected when wedged and non-fatal (timer retries later).
+sudo btrfs balance start -musage=0 / || true
+sudo btrfs balance start -musage=1 / || true
 sudo btrfs balance start -musage=5 / || true
 sudo btrfs balance start -dusage=5 / || true
 sudo sd "# --country France,Germany" -- "--country Denmark,Sweden,Netherlands" /etc/xdg/reflector/reflector.conf
@@ -210,7 +223,7 @@ DESKTOP_PKGS=(
   proton-vpn-gtk-app
   qbittorrent
   appimagelauncher
-  # discord
+  discord
   flatpak
   krita
   zip
@@ -219,7 +232,6 @@ DESKTOP_PKGS=(
 )
 DESKTOP_FLATPAKS=(
   com.github.tchx84.Flatseal
-  com.discordapp.Discord
   org.localsend.localsend_app
 )
 paru -S --needed --noconfirm "${DESKTOP_PKGS[@]}"
@@ -415,6 +427,8 @@ if [[ $gaming == true ]] then
     # com.usebottles.bottles
   )
   paru -S --needed --noconfirm "${GAMING_PKGS[@]}"
+  # AUR lags upstream, binary self-updates in-place (needs root for /usr/bin/android)
+  sudo android update || true
   flatpak install -y "${GAMING_FLATPAKS[@]}"
 
   ## appimages
