@@ -415,6 +415,8 @@ if [[ $gaming == true ]] then
     ## heroic
     heroic-games-launcher-bin
     ethtool
+    ## game dev (animation/rigging; agent-driven via blender_official MCP in opencode.json)
+    blender
     ## Android SDK (for building and running on real device)
     android-cli
     jdk17-openjdk
@@ -430,6 +432,21 @@ if [[ $gaming == true ]] then
   # AUR lags upstream, binary self-updates in-place (needs root for /usr/bin/android)
   sudo android update || true
   flatpak install -y "${GAMING_FLATPAKS[@]}"
+
+  ## Blender MCP (official, Blender Lab) — provisions what the tracked
+  ## opencode.json `blender_official` entry points at (uv run ~/blender_mcp/mcp);
+  ## that entry itself needs no changes, `uv` resolves the server on first launch.
+  if [[ ! -d ~/blender_mcp ]]; then
+    git clone https://projects.blender.org/lab/blender_mcp.git ~/blender_mcp
+  fi
+  blender --background --quit &>/dev/null || true # ensure ~/.config/blender/<ver> exists
+  for ver in ~/.config/blender/*/; do
+    [[ -d $ver ]] || continue
+    mkdir -p "${ver}extensions/user_default"
+    [[ -d ${ver}extensions/user_default/mcp ]] || cp -r ~/blender_mcp/addon/blender_mcp_addon "${ver}extensions/user_default/mcp" # extension id is "mcp"
+  done
+  # one-time manual step, cannot be scripted reliably:
+  # Blender > Preferences > Add-ons > MCP > enable (tick auto-start if wanted)
 
   ## appimages
   # install_appimage WowUp WowUp WowUp
