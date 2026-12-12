@@ -77,8 +77,8 @@
 
 ## Hands-Off Graphical Display
 
-- Hands-off verification is conditional, not the default: it applies only when the user is actively using the PC for other things, and must only be mentioned when the user asks for it. When active: no screenshots of the display, no window activation or focus changes, and no mouse control.
-- While hands-off is active, drive GUI flows with env flags or auto-play modes and assert through logs, or have the user provide the input while monitoring logs; screenshots are acceptable only when testing graphics.
+- Hands-off verification is conditional, not the default: it applies only when the user is actively using the PC for other things, and must only be mentioned when the user asks for it. When active, the restriction covers controlling the desktop only — no window activation or focus changes, and no mouse or keyboard input.
+- Headless, background, or otherwise non-disturbing observation is always allowed, including screenshots of the display; drive GUI flows that need input with env flags or auto-play modes and assert through logs, or have the user provide the input while monitoring logs.
 
 ## Nordbo Customer Project Boards On monday.com
 
@@ -139,3 +139,7 @@
 
 ## Work Machines
 - Claude Code is only used on work-config machines (`claude-code` is a `WORK_PKGS` entry installed when `~/install.sh` runs with work=true), so per-tool Claude MCP wiring goes in the work block of `~/install.sh`, guarded to no-op elsewhere.
+
+## Unallocated-Pool Exhaustion
+- On `gamer` the root is btrfs on `/dev/nvme0n1p2` (~953 GiB) with snapper number+timeline snapshots, snap-pac pre/post snapshots per pacman transaction, and grub-btrfs entries; `df` can show 80+ GiB free while `btrfs filesystem usage /` shows `Device unallocated: 1.00 MiB`, and every balance then fails `ERROR: error during balancing '/': No space left on device`.
+- Recovery is `paccache -rk2` (freed 77 GiB on 2026-12-07) plus `journalctl --vacuum-size=500M`, then progressive `btrfs balance start -musage=0/1/5/10/20` (each `|| true`; 3 GiB to 10 GiB unallocated on 2026-12-07); the permanent prevention (pacman-contrib + paccache.timer, snapper `SPACE_LIMIT`/`FREE_LIMIT` + quota, journald `SystemMaxUse=500M`, progressive balance) lives in `~/install.sh`, so do not re-encode it elsewhere.
