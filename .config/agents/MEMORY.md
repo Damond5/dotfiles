@@ -138,7 +138,7 @@
 - Quick `.glb`/`.stl` inspection is `f3d` (in `DESKTOP_PKGS` in `~/install.sh`); full inspection happens in the system Blender.
 - For game dev the user needs animation/rigging, so Blender stays in the stack alongside Sculta: Sculta covers parametric CAD/mechanical parts and watertight exports, while Blender covers animation, rigging/skinning, and engine export (FBX/glTF) — Sculta does not replace Blender for that work.
 - Agent-driven Blender work on `gamer` uses the `blender_official` MCP entry in `~/.config/opencode/opencode.json` (the `~/blender_mcp` checkout, port 9877, headless `bpy` via `execute_blender_code_for_cli`), with the `blender` (`mcp-for-blender` via `uvx`) entry also still configured there.
-- The `blender` package on `gamer` is in `GAMING_PKGS` in `~/install.sh` (the gaming/gamer config, for game-dev animation/rigging), so a fresh install with `g` reproduces it.
+- On `gamer`, the gaming block of `~/install.sh` installs `blender` (in `GAMING_PKGS`, for game-dev animation/rigging) and provisions the official Blender MCP: it clones `https://projects.blender.org/lab/blender_mcp.git` to `~/blender_mcp` and copies `addon/blender_mcp_addon` into `~/.config/blender/*/extensions/user_default/mcp` — the add-on still needs enabling manually in Blender Preferences on a fresh machine.
 
 ## Work Machines
 - Claude Code is only used on work-config machines (`claude-code` is a `WORK_PKGS` entry installed when `~/install.sh` runs with work=true), so per-tool Claude MCP wiring goes in the work block of `~/install.sh`, guarded to no-op elsewhere.
