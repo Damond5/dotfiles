@@ -227,6 +227,7 @@ DESKTOP_PKGS=(
   flatpak
   krita
   zip
+  unzip
   udiskie
   jq
 )
@@ -432,6 +433,9 @@ if [[ $gaming == true ]] then
   # AUR lags upstream, binary self-updates in-place (needs root for /usr/bin/android)
   sudo android update || true
   flatpak install -y "${GAMING_FLATPAKS[@]}"
+
+  ## WoW Forever sim (local WoWSims, self-updates on launch — see setup script)
+  ~/.local/bin/setup-wowsimforever.sh
 
   ## Blender MCP (official, Blender Lab) — provisions what the tracked
   ## opencode.json `blender_official` entry points at (uv run ~/blender_mcp/mcp);
